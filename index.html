@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>文化小吃部 - 線上點餐系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        /* 橫幅區域 */
+        .banner {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .banner::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: url('banner.png');
+            background-size: cover;
+            background-position: center;
+            opacity: 0.3;
+        }
+
+        .banner-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .banner h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* 資訊區域 */
+        .info-section {
+            background: white;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .info-section p {
+            margin: 8px 0;
+            color: #555;
+            font-size: 1.1em;
+        }
+
+        /* 容器 */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* 產品網格 */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* 產品卡片 */
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 300px;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-color: #f0f0f0;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .product-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .product-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 1.8em;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .add-button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s;
+        }
+
+        .add-button:hover {
+            background: #5568d3;
+        }
+
+        /* 購物車 */
+        .cart-section {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            z-index: 100;
+        }
+
+        .cart-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-info {
+            font-size: 1.2em;
+        }
+
+        .cart-total {
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 1.5em;
+        }
+
+        .checkout-button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .checkout-button:hover {
+            background: #229954;
+        }
+
+        .checkout-button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+        }
+
+        /* 購物車詳情 */
+        .cart-details {
+            display: none;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #ddd;
+        }
+
+        .cart-details.show {
+            display: block;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+        }
+
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+        }
+
+        .quantity {
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+        .toggle-cart {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 橫幅 -->
+    <div class="banner">
+        <div class="banner-content">
+            <h1>文化小吃部</h1>
+            <p style="font-size: 1.3em;">傳統美味，線上點餐</p>
+        </div>
+    </div>
+
+    <!-- 資訊區域 -->
+    <div class="info-section">
+        <p>📍 地址：臺北市11114陽明山華岡路55號</p>
+        <p>📞 電話：23334445</p>
+    </div>
+
+    <!-- 產品區域 -->
+    <div class="container">
+        <h2 style="text-align: center; margin: 40px 0; font-size: 2em; color: #333;">精選菜單</h2>
+        <div class="products-grid" id="productsGrid"></div>
+        <div style="height: 150px;"></div>
+    </div>
+
+    <!-- 購物車區域 -->
+    <div class="cart-section">
+        <div class="cart-content">
+            <div class="cart-info">
+                <span>購物車：<span id="cartCount">0</span> 項</span>
+                <button class="toggle-cart" onclick="toggleCart()">查看明細</button>
+            </div>
+            <div>
+                <span class="cart-total">總計：NT$ <span id="cartTotal">0</span></span>
+                <button class="checkout-button" id="checkoutBtn" onclick="checkout()" disabled>結帳</button>
+            </div>
+        </div>
+        <div class="cart-details" id="cartDetails"></div>
+    </div>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: '牛肉麵',
+                description: '川味牛肉五塊加上刀切麵',
+                price: 120,
+                image: '牛肉麵.png'
+            },
+            {
+                id: 2,
+                name: '牛肉蛋炒飯',
+                description: '特製黑胡椒牛肩肉炒飯',
+                price: 90,
+                image: '牛肉蛋炒飯.png'
+            },
+            {
+                id: 3,
+                name: '台南滷肉飯',
+                description: '傳統台式滷肉飯加上黃瓜片',
+                price: 50,
+                image: '台南滷肉飯.png'
+            },
+            {
+                id: 4,
+                name: '頂級陽春麵',
+                description: '簡單美味的陽春麵加上一顆龅魚',
+                price: 60,
+                image: '頂級陽春麵.png'
+            },
+            {
+                id: 5,
+                name: '功夫麵',
+                description: '用魚肉製作的麵條加上精燉的豬骨湯',
+                price: 60,
+                image: '功夫麵.png'
+            }
+        ];
+
+        let cart = {};
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => `
+                <div class="product-card">
+                    <div class="product-image" style="background-image: url('${product.image}');"></div>
+                    <div class="product-info">
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-description">${product.description}</div>
+                        <div class="product-footer">
+                            <div class="product-price">NT${product.price}</div>
+                            <button class="add-button" onclick="addToCart(${product.id})">加入購物車</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToCart(productId) {
+            if (cart[productId]) {
+                cart[productId].quantity++;
+            } else {
+                const product = products.find(p => p.id === productId);
+                cart[productId] = {
+                    ...product,
+                    quantity: 1
+                };
+            }
+            updateCart();
+        }
+
+        function updateQuantity(productId, change) {
+            if (cart[productId]) {
+                cart[productId].quantity += change;
+                if (cart[productId].quantity <= 0) {
+                    delete cart[productId];
+                }
+            }
+            updateCart();
+        }
+
+        function removeFromCart(productId) {
+            delete cart[productId];
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItems = Object.values(cart);
+            const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+            const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+            document.getElementById('cartCount').textContent = totalItems;
+            document.getElementById('cartTotal').textContent = totalPrice;
+            document.getElementById('checkoutBtn').disabled = totalItems === 0;
+
+            const cartDetails = document.getElementById('cartDetails');
+            if (cartItems.length > 0) {
+                cartDetails.innerHTML = cartItems.map(item => `
+                    <div class="cart-item">
+                        <span class="cart-item-name">${item.name}</span>
+                        <div class="cart-item-controls">
+                            <div class="quantity-control">
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, -1)">-</button>
+                                <span class="quantity">${item.quantity}</span>
+                                <button class="quantity-btn" onclick="updateQuantity(${item.id}, 1)">+</button>
+                            </div>
+                            <span>NT$${item.price * item.quantity}</span>
+                            <button class="remove-btn" onclick="removeFromCart(${item.id})">移除</button>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                cartDetails.innerHTML = '<p style="text-align: center; color: #999;">購物車是空的</p>';
+            }
+        }
+
+        function toggleCart() {
+            document.getElementById('cartDetails').classList.toggle('show');
+        }
+
+        function checkout() {
+            const cartItems = Object.values(cart);
+            const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            let orderDetails = '訂單明細：\n\n';
+            cartItems.forEach(item => {
+                orderDetails += `${item.name} x${item.quantity} - NT$${item.price * item.quantity}\n`;
+            });
+            orderDetails += `\n總計：NT$${totalPrice}`;
+            
+            alert(orderDetails + '\n\n感謝您的訂購！我們會盡快為您準備餐點。');
+            cart = {};
+            updateCart();
+        }
+
+        renderProducts();
+    </script>
+</body>
+</html>
